@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.efarmkart.app.DTO.LoginRecord;
+import com.efarmkart.app.DTO.UserDto;
 import com.efarmkart.app.model.adminModel.AdminUser;
 import com.efarmkart.app.response.ApiResponse;
 import com.efarmkart.app.service.adminService.AdminUserService;
@@ -49,7 +50,7 @@ public class AuthController {
 
 	
 	@PostMapping("/login")
-	public ResponseEntity<ApiResponse<String>> login(@RequestBody LoginRecord loginRecord){
+	public ResponseEntity<ApiResponse<UserDto>> login(@RequestBody LoginRecord loginRecord){
 	
 		
 		
@@ -58,7 +59,9 @@ public class AuthController {
 			Authentication authentication = authManager.authenticate(new UsernamePasswordAuthenticationToken(loginRecord.username(), loginRecord.password()));
 			String token= jwtUtil.getToken(loginRecord.username());
 			
-			return ResponseEntity.status(HttpStatus.ACCEPTED).body(new ApiResponse<>("Login Success", token, true));
+			UserDto userDto= UserDto.builder().username(loginRecord.username()).token(token).build();
+			
+			return ResponseEntity.status(HttpStatus.ACCEPTED).body(new ApiResponse<>("Login Success", userDto, true));
 		}
 		catch(AuthenticationException ex)
 		{
